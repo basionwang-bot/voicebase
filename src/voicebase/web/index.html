@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoiceBase · 声音与对话研究台</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="/" aria-label="VoiceBase 首页"><span class="logo-mark">v<span>·</span></span>voicebase</a>
+  <span class="edition">本地声音底座 <span class="edition-divider">/</span> 研究版本 0.1</span>
+  <span class="local-badge"><span class="dot"></span> 音频在本机处理</span>
+</header>
+<main>
+  <section class="intro">
+    <div><p class="eyebrow">SPEAKER & CONVERSATION LAB</p><h1>听清是谁。<br><em>再决定回应。</em></h1></div>
+    <div class="intro-note"><p>多人共用一个 Agent，<br>每个人的上下文都有归属。</p><span>先识别人物，再判断对话对象。<br>拿不准时，保留“不确定”。</span></div>
+  </section>
+  <div class="workspace">
+    <aside class="people-panel">
+      <div class="section-title"><h2>参与者</h2><span id="profile-count" class="count">00</span></div>
+      <p class="muted small">声音档案保存在这台电脑上。</p>
+      <div id="profiles" class="profile-list"><div class="empty-people">还没有声音档案。<br>登记一位参与者，开始认识他的声音。</div></div>
+      <button id="add-person" class="button secondary full">＋ 登记参与者</button>
+      <div class="consent-panel">
+        <h3>开始前的小约定</h3>
+        <label class="checkbox-label"><input id="participants-consent" type="checkbox"><span>参与者知道并同意本次实时分析。</span></label>
+        <label class="checkbox-label"><input id="share-chatgpt" type="checkbox" disabled><span>向 ChatGPT 插件分享本次发言的文字与身份。</span></label>
+        <p id="plugin-state" class="muted small">正在检查插件入口…</p>
+        <p class="muted small">会话录音默认不保存。未知人物、重叠发言和未确认身份，都不会读取个人偏好。</p>
+      </div>
+      <details class="reply-settings"><summary>接入回复模型</summary>
+        <label class="checkbox-label"><input id="auto-reply" type="checkbox"><span>让 Agent 根据判断结果回应</span></label>
+        <label class="field-label" for="reply-model">回复后端</label>
+        <select id="reply-model"><option value="qwen3-local">本地 Qwen3</option><option value="http">另一套本地模型服务</option></select>
+        <div id="http-settings" hidden><label class="field-label" for="http-model">模型名称</label><input id="http-model" value="qwen2.5-local" placeholder="服务中的模型名称"><label class="field-label" for="http-url">本机服务地址</label><input id="http-url" value="http://127.0.0.1:8766/v1"></div>
+        <p class="small muted">模型可替换；人物身份和上下文判断接口保持一致。</p>
+      </details>
+    </aside>
+    <section class="conversation-panel" aria-label="实时对话">
+      <div class="section-title"><h2>实时会话</h2><span id="session-label" class="status-pill">等待开始</span></div>
+      <div class="listening-area">
+        <canvas id="waveform" width="900" height="100" aria-label="麦克风实时波形"></canvas>
+        <div class="listening-caption"><span id="capture-caption">麦克风尚未开启</span><time id="timer">00:00</time></div>
+        <div class="capture-actions"><button id="start-session" class="button primary" disabled><span class="record-dot"></span> 开始倾听</button><button id="stop-session" class="button secondary" disabled>结束会话</button></div>
+        <div class="file-test"><label for="conversation-file">或分析已有录音</label><input id="conversation-file" type="file" accept="audio/wav,audio/flac,audio/aiff"><button id="analyze-file" class="text-button" disabled>分析录音 →</button></div>
+      </div>
+      <div class="timeline-heading"><h3>发言与判断</h3><span id="event-count" class="small muted">0 条发言</span></div>
+      <div id="timeline" class="timeline" aria-live="polite" aria-relevant="additions text"><div class="empty-timeline"><span class="empty-symbol">↳</span><h3>一句话，从这里开始。</h3><p>轮流说话，或与身边的人聊天。<br>研究台会展示说话人、对话对象与上下文归属。</p></div></div>
+    </section>
+    <aside class="evidence-panel">
+      <div class="section-title"><h2>运行状态</h2><span id="ready-indicator" class="dot pending"></span></div>
+      <p id="readiness" class="readiness">正在检查本地模型…</p>
+      <div id="components" class="components"></div>
+      <div class="evidence-note"><span class="stamp">验收状态</span><h3>真实多人评测<br>尚待采集</h3><p>模型已加载，代表链路可用。认人准确率和响应速度，需要用独立录制的真实声音验证。</p></div>
+      <div class="guard-legend"><h3>如何理解结果</h3><p><span class="mini-tag confirmed">已确认</span> 声纹通过当前阈值</p><p><span class="mini-tag candidate">候选</span> 需要更多声音或确认</p><p><span class="mini-tag unknown">未知</span> 保留空白，不强行认人</p></div>
+      <a href="/docs" class="api-link" target="_blank" rel="noopener">查看本地接口文档 ↗</a>
+    </aside>
+  </div>
+  <div id="notice" class="notice" role="status" hidden></div>
+</main>
+<footer><span>VOICEBASE / LOCAL FIRST</span><span>身份关联是上下文线索。具体操作由接入方确认和授权。</span></footer>
+<dialog id="enroll-dialog">
+  <form id="enroll-form">
+    <div class="dialog-heading"><div><p class="eyebrow">VOICE ENROLLMENT</p><h2>认识一位参与者</h2></div><button type="button" id="close-dialog" class="icon-button" aria-label="关闭登记">×</button></div>
+    <p class="muted">请本人在安静环境下自然说话。建议三段、每段约 15 秒；录音中只包含本人声音。</p>
+    <label class="field-label" for="person-name">称呼</label><input id="person-name" required maxlength="80" placeholder="你希望 Agent 怎样称呼你">
+    <label class="field-label" for="person-preferences">演示偏好（可选）</label><textarea id="person-preferences" maxlength="2000" rows="2" placeholder="例如：回答简短一点；喜欢先给结论"></textarea>
+    <label class="checkbox-label"><input id="registration-consent" type="checkbox" required><span>这是本人的声音，本人同意在此应用中登记。</span></label>
+    <label class="checkbox-label"><input id="context-consent" type="checkbox"><span>允许身份确认后，在与 Agent 的对话中使用以上偏好。</span></label>
+    <div class="enroll-record"><button type="button" id="record-enrollment" class="button secondary">录制声音</button><button type="button" id="stop-enrollment" class="button secondary" disabled>停止录制</button><span id="enrollment-duration" class="small muted">尚未录制</span></div>
+    <label class="field-label" for="enrollment-file">或者选择本人录音</label><input id="enrollment-file" type="file" accept="audio/wav,audio/flac,audio/aiff">
+    <p id="enroll-feedback" role="status" class="small muted"></p>
+    <button id="submit-enrollment" class="button primary full" type="submit">建立声音档案</button>
+    <p class="small muted">登记录音只用于建立声音向量，不自动保存，也不用于训练或克隆。</p>
+  </form>
+</dialog>
+</body>
+</html>

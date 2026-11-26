@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "voicebase",
+  "version": "0.1.0",
+  "description": "Read explicitly shared local speech identity observations from VoiceBase.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "VoiceBase 声音身份",
+        "shortDescription": "查看刚才是谁说话，核对发言与身份。",
+        "longDescription": "只读本机已主动分享的实时发言；保留未知、重叠和过期状态。声音向量与个人偏好不导出。官方语音逐句同步尚待实测。",
+        "developerName": "VoiceBase local experiment",
+        "category": "Productivity",
+        "capabilities": ["Read"],
+        "defaultPrompt": ["用 VoiceBase 查看刚才是谁说话；先核对发言文字和时间，拿不准就询问。"]
+      }
+    }
+  }
+}

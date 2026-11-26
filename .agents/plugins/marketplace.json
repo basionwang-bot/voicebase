@@ -1,0 +1,12 @@
+{
+  "name": "voicebase-local",
+  "interface": {"displayName": "VoiceBase 本地试验"},
+  "plugins": [
+    {
+      "name": "voicebase",
+      "source": {"source": "local", "path": "./plugins/voicebase"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}
